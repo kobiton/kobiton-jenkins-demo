@@ -1,0 +1,44 @@
+"""
+Minimal Kobiton smoke test for Jenkins (no Kobiton plugin).
+Opens Chrome on a real Android device, loads a public page, checks the title.
+
+Env vars (all injected by Jenkins):
+  KOBITON_USERNAME, KOBITON_API_KEY   -> from Jenkins Credentials
+  KOBITON_SERVER_URL                  -> default https://api.kobiton.com/wd/hub
+                                         Standalone: https://<your-host>/wd/hub
+  KOBITON_DEVICE_NAME                 -> default Galaxy*  (wildcards OK)
+  KOBITON_DEVICE_GROUP                -> ORGANIZATION (private devices) or KOBITON (public cloud)
+"""
+import os
+import pytest
+from appium import webdriver
+from appium.options.common import AppiumOptions
+
+
+@pytest.fixture
+def driver():
+    user = os.environ["KOBITON_USERNAME"]
+    key = os.environ["KOBITON_API_KEY"]
+    base = os.environ.get("KOBITON_SERVER_URL", "https://api.kobiton.com/wd/hub")
+    url = base.replace("://", f"://{user}:{key}@", 1)
+
+    opts = AppiumOptions()
+    opts.set_capability("platformName", "Android")
+    opts.set_capability("browserName", "chrome")
+    opts.set_capability("appium:deviceName", os.environ.get("KOBITON_DEVICE_NAME", "Galaxy*"))
+    opts.set_capability("appium:deviceGroup", os.environ.get("KOBITON_DEVICE_GROUP", "ORGANIZATION"))
+    opts.set_capability("appium:deviceOrientation", "portrait")
+    opts.set_capability("appium:captureScreenshots", True)
+    opts.set_capability("appium:sessionName", "Jenkins direct - mobile web smoke")
+    opts.set_capability("appium:sessionDescription", f"Jenkins {os.environ.get('BUILD_TAG', 'local run')}")
+
+    d = webdriver.Remote(url, options=opts)
+    kob_id = (d.capabilities or {}).get("kobitonSessionId")
+    print("Kobiton session id:", kob_id)
+    yield d
+    d.quit()
+
+
+def test_open_public_page(driver):
+    driver.get("https://example.com")
+    assert "Example Domain" in driver.title

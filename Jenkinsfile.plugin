@@ -1,0 +1,66 @@
+// Kobiton + Jenkins: PLUGIN integration (kobiton-integration plugin)
+// The plugin provides two things: a credentials wrapper (with a Standalone URL field) and an
+// "upload app to Apps Repository" build step that sets KOBITON_APP_ID. It does not run tests.
+// This pipeline uses both, then runs a pytest/Appium smoke test that launches the app on a real device.
+pipeline {
+  agent any
+  options { timestamps() }
+  parameters {
+    booleanParam(name: 'UPLOAD_NEW_VERSION', defaultValue: false, description: 'true = plugin uploads APK_PATH as a new version of KOBITON_APP_ID (the CI flow). false = skip upload and test the latest version already in the Apps Repository')
+    string(name: 'APK_PATH', defaultValue: '', description: 'Path to the APK/IPA on the Jenkins agent, usually a build artifact. Only used when UPLOAD_NEW_VERSION = true')
+    string(name: 'KOBITON_APP_ID', defaultValue: '', description: 'Numeric Apps Repository app ID (from the App tile in the portal). Required')
+    string(name: 'KOBITON_DEVICE_NAME', defaultValue: 'Galaxy*', description: 'Device name, wildcards allowed (Galaxy*, Pixel*, *)')
+    choice(name: 'KOBITON_DEVICE_GROUP', choices: ['ORGANIZATION', 'KOBITON'], description: 'ORGANIZATION = your private devices, KOBITON = public cloud')
+    string(name: 'KOBITON_SERVER_URL', defaultValue: 'https://api.kobiton.com/wd/hub', description: 'Appium endpoint. Standalone: https://<your-kobiton-host>/wd/hub')
+    string(name: 'KOBITON_STANDALONE_URL', defaultValue: '', description: 'Plugin API base URL. Blank = api.kobiton.com. Standalone: https://<your-kobiton-host>/v1 (confirm with Kobiton)')
+    string(name: 'KOBITON_CREDENTIALS_ID', defaultValue: 'kobiton-api', description: 'Jenkins username/password credential: username = Kobiton username, password = Kobiton API key')
+    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.9+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
+  }
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Stage APK') {
+      when { expression { params.UPLOAD_NEW_VERSION } }
+      steps {
+        sh 'cp "${APK_PATH}" app-under-test.apk && ls -la app-under-test.apk'
+      }
+    }
+    stage('Upload app (plugin) and run test') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: params.KOBITON_CREDENTIALS_ID, usernameVariable: 'KOB_USER', passwordVariable: 'KOB_KEY')]) {
+          // Plugin credentials wrapper. apiKey must be a hudson.util.Secret in Pipeline; the
+          // Secret.fromString signature needs a one-time admin approval (see docs/jenkins-plugin-setup.md).
+          wrap([$class: 'CredentialsBuildWrapper', username: env.KOB_USER, apiKey: hudson.util.Secret.fromString(env.KOB_KEY), standaloneUrl: params.KOBITON_STANDALONE_URL]) {
+            script {
+              if (params.UPLOAD_NEW_VERSION) {
+                // Plugin upload step: adds a new version to the existing app and sets
+                // KOBITON_USERNAME, KOBITON_API_KEY and KOBITON_APP_ID for the steps that follow.
+                step([$class: 'AppUploaderBuilder', uploadPath: "${env.WORKSPACE}/app-under-test.apk", isUpdateVersion: true, appId: params.KOBITON_APP_ID as Integer])
+              } else {
+                // No upload: the wrapper injects USERNAME and API_KEY only, so map them here.
+                env.KOBITON_USERNAME = env.USERNAME
+                env.KOBITON_API_KEY  = env.API_KEY
+                env.KOBITON_APP_ID   = "kobiton-store:${params.KOBITON_APP_ID}"
+              }
+            }
+            withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
+                     "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
+                     "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
+              sh '''
+                echo "App under test: ${KOBITON_APP_ID}"
+                "${PYTHON}" --version
+                "${PYTHON}" -m venv .venv
+                .venv/bin/pip install -q -r requirements.txt
+                .venv/bin/pytest tests/test_mobile_app.py
+              '''
+            }
+          }
+        }
+      }
+    }
+  }
+  post {
+    always { junit allowEmptyResults: true, testResults: 'results/junit.xml' }
+  }
+}

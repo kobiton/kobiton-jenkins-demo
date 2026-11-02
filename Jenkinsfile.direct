@@ -1,0 +1,38 @@
+// Kobiton + Jenkins: DIRECT integration (no Kobiton plugin)
+// Jenkins Credentials + Python/pytest + Appium Python Client against the Kobiton Appium endpoint.
+// Runs a mobile web smoke test (opens Chrome on a real Android device). No app upload needed.
+pipeline {
+  agent any
+  options { timestamps() }
+  parameters {
+    string(name: 'KOBITON_SERVER_URL', defaultValue: 'https://api.kobiton.com/wd/hub', description: 'Appium endpoint. Standalone: https://<your-kobiton-host>/wd/hub')
+    string(name: 'KOBITON_DEVICE_NAME', defaultValue: 'Galaxy*', description: 'Device name, wildcards allowed (Galaxy*, Pixel*, *)')
+    choice(name: 'KOBITON_DEVICE_GROUP', choices: ['ORGANIZATION', 'KOBITON'], description: 'ORGANIZATION = your private devices, KOBITON = public cloud')
+    string(name: 'KOBITON_CREDENTIALS_ID', defaultValue: 'kobiton-api', description: 'Jenkins username/password credential: username = Kobiton username, password = Kobiton API key')
+    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.9+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
+  }
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Run mobile web test on Kobiton') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: params.KOBITON_CREDENTIALS_ID, usernameVariable: 'KOBITON_USERNAME', passwordVariable: 'KOBITON_API_KEY')]) {
+          withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
+                   "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
+                   "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
+            sh '''
+              "${PYTHON}" --version
+              "${PYTHON}" -m venv .venv
+              .venv/bin/pip install -q -r requirements.txt
+              .venv/bin/pytest tests/test_mobile_web.py
+            '''
+          }
+        }
+      }
+    }
+  }
+  post {
+    always { junit allowEmptyResults: true, testResults: 'results/junit.xml' }
+  }
+}
