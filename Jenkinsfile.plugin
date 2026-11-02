@@ -10,6 +10,7 @@ pipeline {
     string(name: 'APK_PATH', defaultValue: '', description: 'Path to the APK/IPA on the Jenkins agent, usually a build artifact. Only used when UPLOAD_NEW_VERSION = true')
     string(name: 'KOBITON_APP_ID', defaultValue: '', description: 'Numeric Apps Repository app ID (from the App tile in the portal). Required')
     string(name: 'KOBITON_DEVICE_NAME', defaultValue: 'Galaxy*', description: 'Device name, wildcards allowed (Galaxy*, Pixel*, *)')
+    string(name: 'KOBITON_PLATFORM_VERSION', defaultValue: '1*', description: 'Android version, wildcards allowed. 1* = Android 10 or newer, 14 = exactly 14, * = any')
     choice(name: 'KOBITON_DEVICE_GROUP', choices: ['ORGANIZATION', 'KOBITON'], description: 'ORGANIZATION = your private devices, KOBITON = public cloud')
     string(name: 'KOBITON_SERVER_URL', defaultValue: 'https://api.kobiton.com/wd/hub', description: 'Appium endpoint. Standalone: https://<your-kobiton-host>/wd/hub')
     string(name: 'KOBITON_STANDALONE_URL', defaultValue: '', description: 'Plugin API base URL. Blank = api.kobiton.com. Standalone: https://<your-kobiton-host>/v1 (confirm with Kobiton)')
@@ -46,6 +47,7 @@ pipeline {
             }
             withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
                      "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
+                     "KOBITON_PLATFORM_VERSION=${params.KOBITON_PLATFORM_VERSION}",
                      "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
               sh '''
                 echo "App under test: ${KOBITON_APP_ID}"

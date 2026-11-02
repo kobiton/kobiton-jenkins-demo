@@ -28,6 +28,7 @@ The first "Build Now" on a new job only registers the parameters (a Jenkins quir
 |---|---|
 | `KOBITON_SERVER_URL` | `https://api.kobiton.com/wd/hub` for cloud, or your Standalone endpoint (see `standalone-configuration.md`) |
 | `KOBITON_DEVICE_NAME` | A device name, wildcards allowed. `Galaxy*` picks any Galaxy. `*` picks any Android device |
+| `KOBITON_PLATFORM_VERSION` | Android version, wildcards allowed. `1*` = Android 10 or newer. Avoid `*` on shared clouds: it can pick a very old device |
 | `KOBITON_DEVICE_GROUP` | `ORGANIZATION` for your private devices, `KOBITON` for public cloud devices |
 | `KOBITON_CREDENTIALS_ID` | Leave as `kobiton-api` unless you used a different ID |
 | `PYTHON` | `python3`, or the full path to a Python 3.9+ on the agent |

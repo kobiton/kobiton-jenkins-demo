@@ -35,7 +35,7 @@ First "Build Now" registers the parameters. Then Build with Parameters:
 | `KOBITON_APP_ID` | Numeric app ID from the App tile in the Kobiton portal (Apps). Required |
 | `UPLOAD_NEW_VERSION` | `true` to have the plugin upload `APK_PATH` as a new version of that app before testing. `false` to test the version already there |
 | `APK_PATH` | Path to the APK on the Jenkins agent. In a real pipeline this is the artifact from your build stage |
-| `KOBITON_DEVICE_NAME`, `KOBITON_DEVICE_GROUP`, `KOBITON_SERVER_URL`, `PYTHON` | Same as the direct pipeline |
+| `KOBITON_DEVICE_NAME`, `KOBITON_PLATFORM_VERSION`, `KOBITON_DEVICE_GROUP`, `KOBITON_SERVER_URL`, `PYTHON` | Same as the direct pipeline |
 | `KOBITON_STANDALONE_URL` | Blank for cloud. For Standalone, the API base URL (see `standalone-configuration.md`) |
 
 ## 6. What you should see

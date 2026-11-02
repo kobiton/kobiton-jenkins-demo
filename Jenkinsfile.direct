@@ -7,6 +7,7 @@ pipeline {
   parameters {
     string(name: 'KOBITON_SERVER_URL', defaultValue: 'https://api.kobiton.com/wd/hub', description: 'Appium endpoint. Standalone: https://<your-kobiton-host>/wd/hub')
     string(name: 'KOBITON_DEVICE_NAME', defaultValue: 'Galaxy*', description: 'Device name, wildcards allowed (Galaxy*, Pixel*, *)')
+    string(name: 'KOBITON_PLATFORM_VERSION', defaultValue: '1*', description: 'Android version, wildcards allowed. 1* = Android 10 or newer, 14 = exactly 14, * = any')
     choice(name: 'KOBITON_DEVICE_GROUP', choices: ['ORGANIZATION', 'KOBITON'], description: 'ORGANIZATION = your private devices, KOBITON = public cloud')
     string(name: 'KOBITON_CREDENTIALS_ID', defaultValue: 'kobiton-api', description: 'Jenkins username/password credential: username = Kobiton username, password = Kobiton API key')
     string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.9+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
@@ -20,6 +21,7 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: params.KOBITON_CREDENTIALS_ID, usernameVariable: 'KOBITON_USERNAME', passwordVariable: 'KOBITON_API_KEY')]) {
           withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
                    "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
+                   "KOBITON_PLATFORM_VERSION=${params.KOBITON_PLATFORM_VERSION}",
                    "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
             sh '''
               "${PYTHON}" --version

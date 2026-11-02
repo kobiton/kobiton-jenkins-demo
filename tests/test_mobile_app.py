@@ -8,6 +8,7 @@ Env vars:
   KOBITON_USERNAME, KOBITON_API_KEY, KOBITON_APP_ID -> set by the Kobiton plugin (or Jenkinsfile)
   KOBITON_SERVER_URL   -> default https://api.kobiton.com/wd/hub, Standalone: https://<your-host>/wd/hub
   KOBITON_DEVICE_NAME  -> default Galaxy*  (wildcards OK)
+  KOBITON_PLATFORM_VERSION -> default 1* (Android 10 and newer; wildcards OK)
   KOBITON_DEVICE_GROUP -> ORGANIZATION (private devices) or KOBITON (public cloud)
 """
 import os
@@ -27,6 +28,7 @@ def driver():
     opts.set_capability("platformName", "Android")
     opts.set_capability("appium:app", os.environ["KOBITON_APP_ID"])
     opts.set_capability("appium:deviceName", os.environ.get("KOBITON_DEVICE_NAME", "Galaxy*"))
+    opts.set_capability("appium:platformVersion", os.environ.get("KOBITON_PLATFORM_VERSION", "1*"))
     opts.set_capability("appium:deviceGroup", os.environ.get("KOBITON_DEVICE_GROUP", "ORGANIZATION"))
     opts.set_capability("appium:deviceOrientation", "portrait")
     opts.set_capability("appium:captureScreenshots", True)
