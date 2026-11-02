@@ -14,6 +14,8 @@ import os
 import pytest
 from appium import webdriver
 from appium.options.common import AppiumOptions
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 @pytest.fixture
@@ -43,4 +45,6 @@ def driver():
 
 def test_open_public_page(driver):
     driver.get("https://example.com")
+    # Wait for the page to finish loading before checking the title
+    WebDriverWait(driver, 30).until(EC.title_contains("Example Domain"))
     assert "Example Domain" in driver.title
