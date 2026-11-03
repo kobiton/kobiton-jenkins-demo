@@ -63,14 +63,15 @@ pipeline {
             withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
                      "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
                      "KOBITON_PLATFORM_VERSION=${params.KOBITON_PLATFORM_VERSION}",
-                     "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}",
-                     "APP_ID_PARAM=${params.KOBITON_APP_ID}"]) {
+                     "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
               // No upload: the wrapper only sets USERNAME and API_KEY, so map them inside the shell
               // (not with env.X = ..., which would store the key on the build record).
+              // KOBITON_APP_ID arrives either from the upload step (kobiton-store:...) or as the
+              // numeric job parameter (Jenkins exposes parameters as env vars); normalize it here.
               sh '''
                 export KOBITON_USERNAME="${KOBITON_USERNAME:-$USERNAME}"
                 export KOBITON_API_KEY="${KOBITON_API_KEY:-$API_KEY}"
-                export KOBITON_APP_ID="${KOBITON_APP_ID:-kobiton-store:${APP_ID_PARAM}}"
+                case "${KOBITON_APP_ID}" in kobiton-store:*) ;; *) export KOBITON_APP_ID="kobiton-store:${KOBITON_APP_ID}" ;; esac
                 echo "App under test: ${KOBITON_APP_ID}"
                 rm -rf results
                 "${PYTHON}" --version
