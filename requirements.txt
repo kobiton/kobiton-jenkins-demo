@@ -1,3 +1,5 @@
-Appium-Python-Client>=4.0,<5
-selenium>=4.20,<5
-pytest>=8
+# Pinned to the combination validated against Kobiton on 2026-11-02.
+# Note: Appium-Python-Client 4.5.x documents Selenium 4.26 to 4.31; 4.52.0 was validated here and works.
+Appium-Python-Client==4.5.1
+selenium==4.52.0
+pytest==9.2.0

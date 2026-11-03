@@ -7,8 +7,13 @@ Env vars (all injected by Jenkins):
   KOBITON_SERVER_URL                  -> default https://api.kobiton.com/wd/hub
                                          Standalone: https://<your-host>/wd/hub
   KOBITON_DEVICE_NAME                 -> default Galaxy*  (wildcards OK)
-  KOBITON_PLATFORM_VERSION            -> default 1* (Android 10 and newer; wildcards OK)
+  KOBITON_PLATFORM_VERSION            -> default 1* (prefix match: Android 10 to 19). Set your exact version
   KOBITON_DEVICE_GROUP                -> ORGANIZATION (private devices) or KOBITON (public cloud)
+  SMOKE_URL, SMOKE_TITLE              -> page to load and text expected in its title
+                                         (default https://example.com / "Example Domain")
+
+These samples use Kobiton's default Appium runtime with appium:-prefixed capabilities.
+If your environment is set to Basic Appium 2, see the Kobiton guide for the kobiton: prefix changes.
 """
 import os
 import pytest
@@ -44,7 +49,9 @@ def driver():
 
 
 def test_open_public_page(driver):
-    driver.get("https://example.com")
+    url = os.environ.get("SMOKE_URL", "https://example.com")
+    expected = os.environ.get("SMOKE_TITLE", "Example Domain")
+    driver.get(url)
     # Wait for the page to finish loading before checking the title
-    WebDriverWait(driver, 30).until(EC.title_contains("Example Domain"))
-    assert "Example Domain" in driver.title
+    WebDriverWait(driver, 30).until(EC.title_contains(expected))
+    assert expected in driver.title

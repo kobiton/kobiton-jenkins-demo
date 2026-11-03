@@ -8,8 +8,11 @@ Env vars:
   KOBITON_USERNAME, KOBITON_API_KEY, KOBITON_APP_ID -> set by the Kobiton plugin (or Jenkinsfile)
   KOBITON_SERVER_URL   -> default https://api.kobiton.com/wd/hub, Standalone: https://<your-host>/wd/hub
   KOBITON_DEVICE_NAME  -> default Galaxy*  (wildcards OK)
-  KOBITON_PLATFORM_VERSION -> default 1* (Android 10 and newer; wildcards OK)
+  KOBITON_PLATFORM_VERSION -> default 1* (prefix match: Android 10 to 19). Set your exact version
   KOBITON_DEVICE_GROUP -> ORGANIZATION (private devices) or KOBITON (public cloud)
+
+Uses Kobiton's default Appium runtime with appium:-prefixed capabilities. If your environment is
+set to Basic Appium 2, see the Kobiton guide for the kobiton: prefix changes.
 """
 import os
 import pytest
