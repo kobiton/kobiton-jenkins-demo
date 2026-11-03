@@ -12,7 +12,7 @@ pipeline {
     string(name: 'SMOKE_URL', defaultValue: 'https://example.com', description: 'Page the device loads. Change to an internal page if your devices have no public internet')
     string(name: 'SMOKE_TITLE', defaultValue: 'Example Domain', description: 'Text expected in that page title')
     string(name: 'KOBITON_CREDENTIALS_ID', defaultValue: 'kobiton-api', description: 'Jenkins username/password credential: username = Kobiton username, password = Kobiton API key')
-    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.9+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
+    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.10+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
   }
   stages {
     stage('Checkout') {

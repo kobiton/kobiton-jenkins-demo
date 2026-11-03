@@ -34,7 +34,7 @@ On a brand new job, click Build Now once. Jenkins does not know the parameters u
 | `KOBITON_DEVICE_GROUP` | `ORGANIZATION` for your private devices, `KOBITON` for public cloud devices |
 | `SMOKE_URL`, `SMOKE_TITLE` | Page the device loads and text expected in its title. Defaults: `https://example.com`, `Example Domain`. If your devices have no public internet, point this at an internal page |
 | `KOBITON_CREDENTIALS_ID` | Leave as `kobiton-api` unless you used a different ID |
-| `PYTHON` | `python3`, or the full path to a Python 3.9+ on the agent |
+| `PYTHON` | `python3`, or the full path to a Python 3.10+ on the agent |
 
 ## 4. What you should see
 

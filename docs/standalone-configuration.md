@@ -17,7 +17,7 @@ Point at a lower environment (UAT or similar) first, not production.
 
 The agent that runs the job needs:
 
-- Linux or macOS with Python 3.9+ and the `venv` module (Debian/Ubuntu: `apt install python3-venv`)
+- Linux or macOS with Python 3.10+ and the `venv` module (Debian/Ubuntu: `apt install python3-venv`)
 - Outbound HTTPS to the Kobiton API host. If the agent has `HTTPS_PROXY` set and Kobiton is internal, add the Kobiton host to `NO_PROXY`
 - If the Kobiton host uses an internal certificate authority: `REQUESTS_CA_BUNDLE=/path/to/ca.pem` for the pytest step. Set it on that step only, or use a bundle that also has the public roots your pip index uses, otherwise `pip install` fails TLS
 - Access to a pip index. If there is none, one of:

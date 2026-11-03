@@ -2,10 +2,12 @@
 Kobiton native-app smoke test for Jenkins (plugin pipeline).
 The Kobiton Jenkins plugin uploads the app and sets KOBITON_APP_ID
 (kobiton-store:<appId> or kobiton-store:v<versionId>). This test installs and
-launches that app on a real Android device and checks the UI came up.
+launches that app on a real Android device and waits until that app's own package shows up in
+the UI hierarchy, so a green result means the app really launched, not just that the device has a screen.
 
 Env vars:
   KOBITON_USERNAME, KOBITON_API_KEY, KOBITON_APP_ID -> set by the Kobiton plugin (or Jenkinsfile)
+  KOBITON_APP_PACKAGE  -> Android package name of the app under test, default com.kobiton.expensetracker
   KOBITON_SERVER_URL   -> default https://api.kobiton.com/wd/hub, Standalone: https://<your-host>/wd/hub
   KOBITON_DEVICE_NAME  -> default Galaxy*  (wildcards OK)
   KOBITON_PLATFORM_VERSION -> default 1* (prefix match: Android 10 to 19). Set your exact version
@@ -15,6 +17,7 @@ Uses Kobiton's default Appium runtime with appium:-prefixed capabilities. If you
 set to Basic Appium 2, see the Kobiton guide for the kobiton: prefix changes.
 """
 import os
+import time
 import pytest
 from appium import webdriver
 from appium.options.common import AppiumOptions
@@ -46,9 +49,16 @@ def driver():
 
 
 def test_app_launches(driver):
-    # Kobiton installed the app from the Apps Repository and launched it.
-    # Prove there is a live UI on the device: the page source must contain Android widgets.
-    # (driver.current_package is not supported on Kobiton's default runtime.)
-    source = driver.page_source
-    assert "android.widget" in source or "android.view" in source, "no Android UI hierarchy returned"
-    print("UI hierarchy length:", len(source))
+    # Kobiton installed the app from the Apps Repository and launched it. Wait until the app's own
+    # package name appears in the UI hierarchy. The launcher or a system dialog would not contain it.
+    # (driver.current_package is not supported on Kobiton's default runtime, so we read page_source.)
+    package = os.environ.get("KOBITON_APP_PACKAGE", "com.kobiton.expensetracker")
+    deadline = time.time() + 60
+    source = ""
+    while time.time() < deadline:
+        source = driver.page_source
+        if package in source:
+            break
+        time.sleep(3)
+    assert package in source, f"{package} never appeared in the UI hierarchy (got {len(source)} chars)"
+    print("App on screen:", package)

@@ -8,7 +8,7 @@ The plugin adds two things to Jenkins: a credentials wrapper and an "upload app 
 
 Verified in the plugin source (version 41.v8c170177e47d):
 
-- **The upload step reads the APK on the Jenkins controller, not the agent.** The `APK_PATH` you give it must exist on the controller's disk. If your builds run on separate agents, put the APK on storage the controller can read. Do not work around this by adding executors to the controller.
+- **The upload step reads the APK on the Jenkins controller, not the agent.** The pipeline copies `APK_PATH` into the agent's workspace, then the plugin reads that workspace path on the controller. So upload only works when the agent is the controller or shares its workspace folder. On separate agents run with `UPLOAD_NEW_VERSION = false`. Do not work around this by adding executors to the controller.
 - **The upload step stores the Kobiton API key in plain text on the build record** (in the build's `build.xml` on the controller). Nothing in a Jenkinsfile can change that. Keep it in mind if your security team reviews build data.
 - **The Standalone URL is one controller-wide setting.** Two plugin jobs with different URLs running at the same time (or someone pressing Validate in the UI while a job runs) can clash.
 - **Upload against a Kobiton Standalone environment is not yet validated by Kobiton.** Kobiton has an open internal ticket on it. Until Kobiton confirms it, run this pipeline with `UPLOAD_NEW_VERSION = false` on Standalone; that exercises the credentials wrapper only.
@@ -45,7 +45,8 @@ On a brand new job the first Build Now runs with empty defaults and stops at the
 |---|---|
 | `KOBITON_APP_ID` | Numeric app ID from the App tile in the Kobiton portal (Apps). Required |
 | `UPLOAD_NEW_VERSION` | `true` to have the plugin upload `APK_PATH` as a new version of that app before testing. `false` to test the version already there. Use `false` on Standalone until Kobiton validates the upload step there |
-| `APK_PATH` | Path to the APK on the Jenkins controller (see limits above). In a real pipeline this is the artifact from your build stage, copied to controller-readable storage |
+| `APK_PATH` | Path to the APK on the agent that runs the build (see limits above). In a real pipeline this is the artifact from your build stage |
+| `KOBITON_APP_PACKAGE` | Android package name of the app. The test waits for it to appear on screen. Default `com.kobiton.expensetracker` |
 | `KOBITON_DEVICE_NAME`, `KOBITON_PLATFORM_VERSION`, `KOBITON_DEVICE_GROUP`, `KOBITON_SERVER_URL`, `PYTHON` | Same as the direct pipeline |
 | `KOBITON_STANDALONE_URL` | Blank for cloud. For Standalone, the API base URL, no trailing slash (see `standalone-configuration.md`) |
 

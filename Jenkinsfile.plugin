@@ -4,7 +4,8 @@
 // This pipeline uses both, then runs a pytest/Appium smoke test that launches the app on a real device.
 //
 // Known plugin limits (verified in plugin source, version 41.v8c170177e47d):
-//  - The upload step reads APK_PATH on the Jenkins CONTROLLER, not the agent workspace.
+//  - The pipeline copies APK_PATH on the AGENT into the workspace, then the plugin reads that workspace
+//    path on the CONTROLLER. So upload only works when the agent is the controller or shares its workspace.
 //  - The upload step stores the API key in plain text on the build record.
 //  - The Standalone URL is one controller-wide setting shared by every job using the plugin.
 //  - Upload against a Kobiton Standalone environment is not yet validated by Kobiton.
@@ -13,15 +14,16 @@ pipeline {
   options { timeout(time: 30, unit: 'MINUTES') }
   parameters {
     booleanParam(name: 'UPLOAD_NEW_VERSION', defaultValue: false, description: 'true = plugin uploads APK_PATH as a new version of KOBITON_APP_ID (the CI flow). false = skip upload and test the latest version already in the Apps Repository')
-    string(name: 'APK_PATH', defaultValue: '', description: 'Path to the APK as seen from the Jenkins CONTROLLER. The plugin reads the file on the controller, not the agent. If builds run on separate agents, the file must be on storage the controller can read. Only used when UPLOAD_NEW_VERSION = true')
+    string(name: 'APK_PATH', defaultValue: '', description: 'Path to the APK on the agent that runs the build. The plugin then reads the staged copy from the workspace path on the CONTROLLER, so upload only works when the agent is the controller or shares its workspace folder. On separate agents use UPLOAD_NEW_VERSION = false. Only used when UPLOAD_NEW_VERSION = true')
     string(name: 'KOBITON_APP_ID', defaultValue: '', description: 'Numeric Apps Repository app ID (from the App tile in the portal). Required')
+    string(name: 'KOBITON_APP_PACKAGE', defaultValue: 'com.kobiton.expensetracker', description: 'Android package name of that app. The test waits for it to appear on screen')
     string(name: 'KOBITON_DEVICE_NAME', defaultValue: 'Galaxy*', description: 'Device name, wildcards allowed (Galaxy*, Pixel*, *)')
     string(name: 'KOBITON_PLATFORM_VERSION', defaultValue: '1*', description: 'Android version prefix match. 1* = 10 to 19, 14 = exactly 14, * = any. Set the exact version you have in your environment')
     choice(name: 'KOBITON_DEVICE_GROUP', choices: ['ORGANIZATION', 'KOBITON'], description: 'ORGANIZATION = your private devices, KOBITON = public cloud')
     string(name: 'KOBITON_SERVER_URL', defaultValue: 'https://api.kobiton.com/wd/hub', description: 'Appium endpoint. Standalone: https://<your-kobiton-host>/wd/hub')
     string(name: 'KOBITON_STANDALONE_URL', defaultValue: '', description: 'Plugin API base URL. Blank = https://api.kobiton.com/v1. The plugin appends /apps to it. No trailing slash. Standalone: https://<your-kobiton-api-host>/v1, not yet validated by Kobiton (see docs/standalone-configuration.md)')
     string(name: 'KOBITON_CREDENTIALS_ID', defaultValue: 'kobiton-api', description: 'Jenkins username/password credential: username = Kobiton username, password = Kobiton API key')
-    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.9+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
+    string(name: 'PYTHON', defaultValue: 'python3', description: 'Python 3.10+ interpreter on the agent (name on PATH or full path, e.g. /usr/bin/python3.11)')
   }
   stages {
     stage('Checkout') {
@@ -63,7 +65,8 @@ pipeline {
             withEnv(["KOBITON_SERVER_URL=${params.KOBITON_SERVER_URL}",
                      "KOBITON_DEVICE_NAME=${params.KOBITON_DEVICE_NAME}",
                      "KOBITON_PLATFORM_VERSION=${params.KOBITON_PLATFORM_VERSION}",
-                     "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}"]) {
+                     "KOBITON_DEVICE_GROUP=${params.KOBITON_DEVICE_GROUP}",
+                     "KOBITON_APP_PACKAGE=${params.KOBITON_APP_PACKAGE}"]) {
               // No upload: the wrapper only sets USERNAME and API_KEY, so map them inside the shell
               // (not with env.X = ..., which would store the key on the build record).
               // KOBITON_APP_ID arrives either from the upload step (kobiton-store:...) or as the

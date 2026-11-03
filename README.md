@@ -7,7 +7,7 @@ Two small Jenkins pipelines that run an Appium test on a real Kobiton device. Sa
 | Direct | `Jenkinsfile.direct` | No Kobiton plugin. Jenkins Credentials hold the Kobiton login, pytest talks to the Kobiton Appium endpoint. Runs a mobile web test (Chrome on a real Android device). |
 | Plugin | `Jenkinsfile.plugin` | Uses the official `kobiton-integration` Jenkins plugin to inject credentials and, optionally, upload an app build to the Kobiton Apps Repository. Runs a native app test on that app. |
 
-Both publish JUnit results to Jenkins and leave the session (video, logs, screenshots) in the Kobiton portal.
+Both publish JUnit results to Jenkins and leave the session (video, logs, and per-command screenshots for web sessions) in the Kobiton portal.
 
 **Recommendation: use the direct pipeline.** It fits an existing Appium/pytest framework with no plugin dependency, works the same on Kobiton cloud and Standalone, and has none of the plugin limits listed below. The plugin pipeline is included so you can compare the two; treat it as an evaluation item, not the starting point.
 
@@ -61,7 +61,7 @@ set -a; source .env; set +a
 
 - Jenkins with Pipeline, Git, Credentials Binding and JUnit plugins. Validated on 2.580.2
 - For the plugin pipeline: `kobiton-integration` plugin 41.v8c170177e47d, which needs Jenkins 2.387.3 or later
-- A Linux or macOS Jenkins agent (the pipelines use `sh`) with Python 3.9+ and the `venv` module (Debian/Ubuntu: `apt install python3-venv`). Validated on a macOS agent that was also the controller
+- A Linux or macOS Jenkins agent (the pipelines use `sh`) with Python 3.10+ and the `venv` module (Debian/Ubuntu: `apt install python3-venv`). Validated on a macOS agent that was also the controller
 - Network access from the agent to the Kobiton Appium endpoint and to a pip index (or a local wheelhouse, see `docs/standalone-configuration.md`)
 - A Kobiton user with an API key and access to at least one Android device
 - Dependencies are pinned to the validated combination. Appium-Python-Client 4.5.x documents selenium 4.26 to 4.31; selenium 4.52.0 was validated here against Kobiton and works
