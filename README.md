@@ -26,6 +26,10 @@ Known limits of the plugin (version 41, verified in its source):
 - The Standalone URL is one controller-wide setting shared by every job using the plugin.
 - Upload against a Kobiton Standalone environment is not yet validated by Kobiton. See `docs/standalone-configuration.md`.
 
+## Sample app
+
+The plugin pipeline needs an app in your Kobiton Apps Repository. Any Android app works. If you want the one this project was validated with, download the Kobiton Expense Tracker from the [Releases page](https://github.com/kobiton/kobiton-jenkins-demo/releases) (`kobiton-expense-tracker.apk`, package `com.kobiton.expensetracker`), upload it in the Kobiton portal under Apps, and use the number on its tile as `KOBITON_APP_ID`. The APK is a release asset rather than a tracked file because it is over GitHub's 100 MB file limit.
+
 ## Repo layout
 
 ```
